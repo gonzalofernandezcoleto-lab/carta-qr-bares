@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carta</title>
+<style>
+  :root{--c:#c0392b}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:#faf7f2;color:#222}
+  header{background:var(--c);color:#fff;padding:28px 20px 22px;text-align:center}
+  header h1{margin:0;font-size:28px;letter-spacing:.5px}
+  header p{margin:6px 0 0;opacity:.9}
+  .idioma{position:absolute;top:12px;right:12px;background:rgba(255,255,255,.2);color:#fff;border:0;border-radius:20px;padding:6px 12px;font-weight:600}
+  nav{position:sticky;top:0;background:#fff;display:flex;gap:8px;overflow-x:auto;padding:10px 12px;box-shadow:0 2px 6px rgba(0,0,0,.08);z-index:2}
+  nav a{flex:none;text-decoration:none;color:var(--c);border:2px solid var(--c);border-radius:20px;padding:6px 14px;font-weight:600;font-size:14px}
+  main{max-width:640px;margin:0 auto;padding:10px 14px 100px}
+  h2{color:var(--c);margin:26px 4px 10px;font-size:22px}
+  .plato{background:#fff;border-radius:14px;padding:14px 16px;margin-bottom:10px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+  .fila{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+  .nombre{font-weight:700;font-size:17px}
+  .precio{font-weight:800;color:var(--c);white-space:nowrap}
+  .desc{color:#666;font-size:14px;margin-top:3px}
+  .al{margin-top:6px;font-size:15px;letter-spacing:2px}
+  .top{background:#fff3cd;color:#8a6d00;font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;margin-left:6px;vertical-align:middle}
+  .leyenda{background:#fff;border-radius:14px;padding:14px 16px;font-size:13px;color:#555;line-height:1.8;margin-top:24px}
+  .info{text-align:center;color:#555;font-size:14px;line-height:1.7;margin-top:20px}
+  .info a{color:var(--c)}
+  .wa{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#25d366;color:#fff;text-decoration:none;font-weight:700;padding:14px 24px;border-radius:30px;box-shadow:0 4px 14px rgba(0,0,0,.2);white-space:nowrap}
+</style>
+</head>
+<body>
+<header>
+  <button class="idioma" id="lang">EN</button>
+  <h1 id="nombre"></h1><p id="lema"></p>
+</header>
+<nav id="nav"></nav>
+<main id="carta"></main>
+<a class="wa" id="wa" target="_blank">💬 Reservar por WhatsApp</a>
+
+<script src="carta.js"></script>
+<script>
+let en=false;
+const eur=p=>p.toFixed(2).replace('.',',')+' €';
+function pintar(){
+  document.documentElement.style.setProperty('--c',NEGOCIO.color);
+  document.title=NEGOCIO.nombre+(en?' · Menu':' · Carta');
+  nombre.textContent=NEGOCIO.nombre;lema.textContent=NEGOCIO.lema;
+  lang.textContent=en?'ES':'EN';
+  nav.innerHTML=CARTA.map((c,i)=>`<a href="#c${i}">${en?c.cat_en:c.cat}</a>`).join('');
+  carta.innerHTML=CARTA.map((c,i)=>`<h2 id="c${i}">${en?c.cat_en:c.cat}</h2>`+c.platos.map(p=>`
+    <div class="plato"><div class="fila"><span class="nombre">${en?p.en:p.n}${p.top?`<span class="top">${en?'POPULAR':'TOP'}</span>`:''}</span><span class="precio">${eur(p.p)}</span></div>
+    ${(en?p.d_en:p.d)?`<div class="desc">${en?p.d_en:p.d}</div>`:''}
+    ${p.a&&p.a.length?`<div class="al" title="${p.a.join(', ')}">${p.a.map(a=>ALERGENOS[a]).join(' ')}</div>`:''}</div>`).join('')).join('')
+  +`<div class="leyenda"><b>${en?'Allergens':'Alérgenos'}:</b><br>${Object.entries(ALERGENOS).map(([k,v])=>v+' '+k.replace('_',' ')).join(' · ')}<br>
+    ${en?'Ask our staff for more information.':'Consulta a nuestro personal para más información.'}</div>
+    <div class="info">📍 <a href="${NEGOCIO.mapa}" target="_blank">${NEGOCIO.direccion}</a><br>🕒 ${NEGOCIO.horario}<br>📞 ${NEGOCIO.telefono} · <a href="${NEGOCIO.instagram}" target="_blank">Instagram</a></div>`;
+  wa.textContent=en?'💬 Book on WhatsApp':'💬 Reservar por WhatsApp';
+  wa.href=`https://wa.me/${NEGOCIO.whatsapp}?text=${encodeURIComponent(en?'Hi! I would like to book a table':'¡Hola! Quiero reservar una mesa')}`;
+}
+lang.onclick=()=>{en=!en;pintar();};
+pintar();
+</script>
+</body>
+</html>
